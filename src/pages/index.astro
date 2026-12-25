@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import About from "../components/About.astro";
 ---
 
 <!doctype html>
@@ -12,40 +13,55 @@ import "../styles/global.css";
   </head>
 
   <body class="bg-[#0a0a0a] text-white">
-    <main class="flex min-h-screen items-center justify-center px-6">
-      <section class="text-center">
+    <main>
 
-        <p class="mb-6 font-mono text-sm tracking-widest text-blue-400">
-          HELLO, WORLD!
-        </p>
+      <!-- HERO -->
+      <section class="flex min-h-screen items-center justify-center px-6">
+        <div class="text-center">
 
-        <h1 class="text-5xl font-bold tracking-tight md:text-8xl">
-          Obed Rodríguez<span class="text-blue-500">.</span>
-        </h1>
+          <p class="mb-6 font-mono text-sm tracking-widest text-blue-400">
+            HELLO, WORLD!
+          </p>
 
-        <h2 class="mt-6 text-xl text-zinc-400 md:text-2xl">
-          Applied Mathematics & Computer Science Student
-        </h2>
+          <h1 class="text-5xl font-bold tracking-tight md:text-8xl">
+            Obed Rodríguez<span class="text-blue-500">.</span>
+          </h1>
 
-        <p class="mt-3 font-mono text-sm text-zinc-500">
-          FES Acatlán · UNAM
-        </p>
+          <h2 class="mt-6 text-xl text-zinc-400 md:text-2xl">
+            Applied Mathematics & Computer Science Student
+          </h2>
 
-        <div class="mt-10 flex flex-wrap justify-center gap-3">
-          <span class="rounded-full border border-zinc-800 px-4 py-2 text-sm">
-            Machine Learning
-          </span>
+          <p class="mt-3 font-mono text-sm text-zinc-500">
+            FES Acatlán · UNAM
+          </p>
 
-          <span class="rounded-full border border-zinc-800 px-4 py-2 text-sm">
-            Data Science
-          </span>
+          <div class="mt-10 flex flex-wrap justify-center gap-3">
+            <span class="rounded-full border border-zinc-800 px-4 py-2 text-sm">
+              Machine Learning
+            </span>
 
-          <span class="rounded-full border border-zinc-800 px-4 py-2 text-sm">
-            AI Engineering
-          </span>
+            <span class="rounded-full border border-zinc-800 px-4 py-2 text-sm">
+              Data Science
+            </span>
+
+            <span class="rounded-full border border-zinc-800 px-4 py-2 text-sm">
+              AI Engineering
+            </span>
+          </div>
+
+          <a
+            href="#about"
+            class="mt-12 inline-block text-sm text-zinc-400 transition-colors hover:text-blue-400"
+          >
+            About me ↓
+          </a>
+
         </div>
-
       </section>
+
+      <!-- ABOUT ME -->
+      <About lang="en" />
+
     </main>
   </body>
 </html>

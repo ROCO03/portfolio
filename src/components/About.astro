@@ -1,60 +1,25 @@
 ---
 interface Props { lang?: 'en' | 'es' }
 const es = Astro.props.lang === 'es';
-// Illustrative terrain. Each row is projected into the same SVG plane.
-function point(i:number,j:number){
-  const x=i/40-1, z=j/32-1;
-  const peak=(a:number,b:number,w:number)=>Math.exp(-((x-a)**2+(z-b)**2)/w);
-  const h=(peak(.12,-.16,.13)+.52*peak(-.39,.04,.09)+.35*peak(.57,.23,.08))
-    *(1+.052*Math.sin(17*x+4*z)+.035*Math.cos(19*z-6*x));
-  return [(300+245*x+48*z).toFixed(1),(272+88*z-22*x-196*h).toFixed(1)].join(',');
-}
-const rows=Array.from({length:65},(_,j)=>Array.from({length:81},(_,i)=>point(i,j)));
-const top=rows.flat().reduce((a,b)=>Number(a.split(',')[1])<Number(b.split(',')[1])?a:b);
 ---
 <section id="about" lang={es?'es':'en'} aria-labelledby="about-title">
  <div class="wrap">
-  <header><span><b>01</b> / {es?'PERFIL':'PROFILE'}</span><span>FES ACATLÁN · UNAM</span></header>
-  <div class="gridAbout">
-   <div>
-    <h2 id="about-title">{es?'Sobre mí':'About me'}<em>.</em></h2>
-    <p class="lead">{es?'Soy Obed Rodríguez. Estudio Matemáticas Aplicadas y Computación en la FES Acatlán de la UNAM.':'I’m Obed Rodríguez, an Applied Mathematics and Computer Science student at UNAM’s FES Acatlán.'}</p>
-    <p>{es?'Cuando entreno un modelo, me interesa entender por qué se equivoca. Estoy aprendiendo a seguir esas pistas desde los datos hasta el código que lleva el modelo a producción.':'When I train a model, I want to know why it gets things wrong. I’m learning to trace those errors from the data to the code that puts a model into production.'}</p>
-    <a href="https://github.com/ROCO03">{es?'Ver mi GitHub':'Explore my GitHub'} <span aria-hidden="true">↗</span></a>
-   </div>
-   <figure>
-    <div class="plot">
-     <small>z = f(x, y)</small>
-     <svg viewBox="0 0 600 390" aria-hidden="true">
-      {rows.slice(1).map((row,j)=><g stroke="#347aff" stroke-width=".85">
-       <polygon fill="#070f26" points={[...rows[j],...row.slice().reverse()].join(' ')}/>
-       <path fill="none" d={row.map((p,i)=>'M'+rows[j][i]+'L'+p).join('')}/>
-      </g>)}
-      <circle cx={top.split(',')[0]} cy={top.split(',')[1]} r="11" fill="#ffffff33"/>
-      <circle cx={top.split(',')[0]} cy={top.split(',')[1]} r="4" fill="white"/>
-     </svg>
-    </div>
-   </figure>
+  <h2 id="about-title">{es?'Sobre mí':'About me'}<em>.</em></h2>
+  <div>
+   <p class="lead">{es?'Soy Obed Rodríguez. Estudio Matemáticas Aplicadas y Computación en la FES Acatlán de la UNAM.':'I’m Obed Rodríguez, an Applied Mathematics and Computer Science student at UNAM’s FES Acatlán.'}</p>
+   <p>{es?'Cuando entreno un modelo, me interesa entender por qué se equivoca. Estoy aprendiendo a seguir esas pistas desde los datos hasta el código que lleva el modelo a producción.':'When I train a model, I want to know why it gets things wrong. I’m learning to trace those errors from the data to the code that puts a model into production.'}</p>
+   <a href="https://github.com/ROCO03">{es?'Ver mi GitHub':'Explore my GitHub'} <span aria-hidden="true">↗</span></a>
   </div>
  </div>
 </section>
 <style>
-#about{background:#07080b;color:#fafafa;font:17px/1.58 Arial,sans-serif;padding:clamp(32px,6vw,90px) 6%}
-.wrap{max-width:1220px;margin:auto}
-header,figcaption,small{font:12px/1.6 monospace;color:#b1bacb}
-header{display:flex;justify-content:space-between;letter-spacing:.08em;border-bottom:1px solid #292d38;padding-bottom:18px}
-b,em{color:#548fff;font-style:normal}
-.gridAbout{display:grid;grid-template-columns: .92fr 1.08fr;gap:6%;align-items:center;margin-top:48px}
-h2{font:bold clamp(56px,7.3vw,106px)/1 Arial,sans-serif;letter-spacing:-.075em;margin:0 0 28px}
-p{margin:16px 0;color:#b5bdcb}
-.lead{font-size:clamp(20px,1.7vw,25px);line-height:1.38;color:white;letter-spacing:-.02em}
+#about{font:17px/1.58 Arial,sans-serif;padding:clamp(64px,8vw,120px) 24px;border-top:1px solid #292d38}
+.wrap{max-width:1172px;margin:auto;display:grid;grid-template-columns:.9fr 1.1fr;gap:40px}
+h2{font:bold clamp(52px,6vw,88px)/1 Arial,sans-serif;letter-spacing:-.06em;margin:0}
+em{color:#548fff;font-style:normal}
+p{margin:0 0 16px;color:#b5bdcb;max-width:60ch}
+.lead{font-size:clamp(20px,1.7vw,25px);line-height:1.38;color:white}
 a{display:inline-flex;gap:24px;background:#174de0;color:white;text-decoration:none;padding:12px 20px;margin-top:12px;font-weight:bold;font-size:15px;border-radius:5px}
 a:hover{background:#113fbf}
-figure{margin:0}
-.plot{position:relative;background:linear-gradient(#789aff0c 1px,transparent 1px),linear-gradient(90deg,#789aff0c 1px,transparent 1px),radial-gradient(ellipse,#0b2152,transparent 70%);background-size:32px 32px,32px 32px,100% 100%;border:1px solid #222a39;border-radius:10px}
-small{position:absolute;top:5%;left:5%}
-svg{display:block;width:100%;height:auto}
-figcaption{margin-top:14px}
-figcaption b{margin-right:10px}
-@media(max-width:850px){.gridAbout{grid-template-columns:1fr;gap:34px;margin-top:32px}header{font-size:10px}p{max-width:60ch}}
+@media(max-width:850px){.wrap{grid-template-columns:1fr}}
 </style>

@@ -1,0 +1,127 @@
+---
+import { project, route } from "../lib/surface";
+
+const trace = route.slice(1).flatMap((b, i) => {
+  const a = route[i];
+  return Array.from({ length: 21 }, (_, k) =>
+    project(a.x + ((b.x - a.x) * k) / 20, a.z + ((b.z - a.z) * k) / 20).join(","));
+}).join(" ");
+const line = (n: number, f: (t: number) => readonly [number, number]) =>
+  Array.from({ length: n + 1 }, (_, i) => f((2 * i) / n - 1).map((v) => v.toFixed(1)).join(","));
+const rows = Array.from({ length: 41 }, (_, j) => line(48, (x) => project(x, j / 20 - 1)));
+---
+<section id="top" class="mx-auto grid min-h-svh max-w-[1220px] items-center gap-10 px-6 pt-24 pb-12 lg:grid-cols-[.9fr_1.1fr]">
+  <div>
+    <h1 class="text-5xl font-bold tracking-tight md:text-7xl">Obed Rodríguez<span class="text-[#548fff]">.</span></h1>
+    <p class="mt-6 max-w-md text-2xl text-zinc-300">I study why models get things wrong.</p>
+    <p class="mt-4 text-zinc-400">Machine learning, data science and AI engineering.</p>
+    <a href="#about" class="mt-8 inline-block rounded-md bg-[#174de0] px-5 py-3 font-bold hover:bg-[#113fbf]">About me</a>
+  </div>
+
+  <figure>
+    <svg id="surface" viewBox="0 0 600 400" class="block w-full cursor-crosshair" role="img" aria-label="Stylized Iztaccíhuatl surface with four summits">
+      {rows.slice(1).map((row, j) => (
+        <g stroke="#347aff" stroke-width=".8">
+          <polygon fill="#070f26" points={[...rows[j], ...row.slice().reverse()].join(" ")} />
+          <path fill="none" d={row.map((p, i) => `M${rows[j][i]}L${p}`).join("")} />
+        </g>
+      ))}
+      <polyline id="trail" fill="none" stroke="white" stroke-width="2" />
+      <circle id="dot" r="6" fill="white" />
+      <g id="route" style="display:none">
+        <polyline id="route-line" points={trace} pathLength="1" stroke-dasharray="1" fill="none" stroke="#ffb454" stroke-width="3" />
+        {route.map((w, i) => {
+          const [px, py] = project(w.x, w.z);
+          return (
+            <g>
+              <circle cx={px} cy={py} r="4" fill="#ffb454" />
+              <text x={px} y={py + (i % 2 ? 34 : 19)} text-anchor="middle" font-size="12" fill="white" stroke="#07080b" stroke-width="3" paint-order="stroke">{w.name}</text>
+            </g>
+          );
+        })}
+      </g>
+    </svg>
+    <figcaption class="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-zinc-400">
+      <span id="status" aria-live="polite">Click the surface to run gradient ascent.</span>
+      <button id="show-route" type="button" class="cursor-pointer rounded-md border border-zinc-700 px-3 py-2 hover:border-[#ffb454]">Route to the summit</button>
+      <button id="random" type="button" class="cursor-pointer rounded-md border border-zinc-700 px-3 py-2 hover:border-[#548fff]">Random start</button>
+    </figcaption>
+  </figure>
+</section>
+
+<script>
+  import { height, project, summit } from "../lib/surface";
+
+  const svg = document.querySelector<SVGSVGElement>("#surface")!;
+  const dot = document.querySelector("#dot")!;
+  const trail = document.querySelector("#trail")!;
+  const status = document.querySelector("#status")!;
+  let frame = 0;
+
+  function climb(x: number, z: number) {
+    cancelAnimationFrame(frame);
+    document.querySelector<SVGGElement>("#route")!.style.display = "none";
+    const path: (readonly [number, number])[] = [project(x, z)];
+    dot.setAttribute("r", "6");
+    const e = 0.001;
+    let step = 0.02;
+    for (let i = 0; i < 400 && step > 0.001; i++) {
+      const gx = height(x + e, z) - height(x - e, z);
+      const gz = height(x, z + e) - height(x, z - e);
+      const m = Math.hypot(gx, gz) || 1;
+      const nx = x + (step * gx) / m;
+      const nz = z + (step * gz) / m;
+      if (height(nx, nz) > height(x, z)) {
+        x = nx;
+        z = nz;
+        path.push(project(x, z));
+      } else step /= 2;
+    }
+    const name = summit(x);
+    const result =
+      name === "El Pecho"
+        ? "El Pecho: global maximum found."
+        : `${name}: a local maximum. Try another start.`;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let n = still ? path.length : 1;
+    const draw = () => {
+      const [px, py] = path[n - 1];
+      dot.setAttribute("cx", String(px));
+      dot.setAttribute("cy", String(py));
+      trail.setAttribute("points", path.slice(0, n).join(" "));
+      if (n < path.length) {
+        n++;
+        frame = requestAnimationFrame(draw);
+      } else status.textContent = result;
+    };
+    status.textContent = "Climbing…";
+    draw();
+  }
+
+ 
+  svg.addEventListener("click", (ev) => {
+    const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(svg.getScreenCTM()!.inverse());
+    let best = [0, 0], min = Infinity;
+    for (let x = -1; x <= 1; x += 0.04)
+      for (let z = -1; z <= 1; z += 0.04) {
+        const [a, b] = project(x, z);
+        const d = Math.hypot(a - p.x, b - p.y);
+        if (d < min) { min = d; best = [x, z]; }
+      }
+    climb(best[0], best[1]);
+  });
+
+  document.querySelector("#show-route")!.addEventListener("click", () => {
+    cancelAnimationFrame(frame);
+    trail.setAttribute("points", "");
+    dot.setAttribute("r", "0");
+    document.querySelector<SVGGElement>("#route")!.style.display = "";
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+      document.querySelector("#route-line")!.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], 2500);
+    status.textContent = "Los Portillos route: La Joya to El Pecho.";
+  });
+
+  const random = () => climb(Math.random() * 2 - 1, Math.random() * 2 - 1);
+  document.querySelector("#random")!.addEventListener("click", random);
+  climb(0.9, -0.8);
+</script>

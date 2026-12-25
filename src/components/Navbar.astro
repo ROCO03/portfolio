@@ -1,0 +1,23 @@
+<header id="nav" class="fixed inset-x-0 top-0 z-50 border-b border-transparent transition-colors">
+  <nav aria-label="Main" class="mx-auto flex max-w-[1220px] items-center justify-between px-6 py-4">
+    <a href="#top" class="font-bold">Obed Rodríguez<span class="text-[#548fff]">.</span></a>
+    <ul class="flex items-center gap-6 text-sm text-zinc-300">
+      <li><a href="#about" class="hover:text-white">About</a></li>
+      <!-- Agrega Projects y Contact cuando existan esas secciones -->
+      <li><a href="https://github.com/ROCO03" class="rounded-md border border-zinc-700 px-3 py-2 hover:border-[#548fff]">GitHub ↗</a></li>
+    </ul>
+  </nav>
+</header>
+
+<script>
+  const nav = document.getElementById("nav")!;
+  const update = () => {
+    const on = window.scrollY > 16;
+    nav.classList.toggle("bg-[#07080b]/90", on);
+    nav.classList.toggle("backdrop-blur", on);
+    nav.classList.toggle("border-transparent", !on);
+    nav.classList.toggle("border-zinc-800", on);
+  };
+  addEventListener("scroll", update, { passive: true });
+  update();
+</script>
